@@ -178,17 +178,13 @@ module.exports = (rspackEnv) => {
       publicPath: '',  // public url of build, use in build/index.html
     },
     cache: {  // used in development mode
-      type: 'filesystem',
+      type: 'persistent',
       version: createEnvironmentHash({ processEnv: process.env }),
-      cacheDirectory: paths.appWebpackCache,
-      store: 'pack',
-      buildDependencies: {
-        defaultWebpack: ['webpack/lib/'],
-        config: [__filename],
-        tsconfig: [paths.tsconfigJson, paths.jsconfigJson].filter(file =>
-          fs.existsSync(file)
-        ),
-      },
+      buildDependencies: [
+        __filename,
+        paths.tsconfigJson,
+        paths.jsconfigJson,
+      ].filter(file => fs.existsSync(file)),
     },
     plugins: [
       new HtmlWebpackPlugin({

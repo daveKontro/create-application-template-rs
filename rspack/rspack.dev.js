@@ -1,5 +1,5 @@
 const { rspack } = require('@rspack/core')
-const ReactRefreshPlugin = require('@rspack/plugin-react-refresh')
+const { ReactRefreshRspackPlugin } = require('@rspack/plugin-react-refresh')
 const CaseSensitivePathsPlugin = require('case-sensitive-paths-webpack-plugin')
 const packageJson = require('../package.json')
 
@@ -18,17 +18,15 @@ module.exports = () => {
       port: PORT || 3333,
       proxy: [
         {
-          context: ['/'],
-          target: packageJson.proxy,
           // proxy bypass - static file extensions
           // (.ico, fonts, images, JS, CSS) are now 
           // served directly by the dev server instead 
           // of being forwarded to localhost:3000
-          bypass: (req) => {
-            if (/\.(ico|png|jpg|jpeg|gif|svg|woff|woff2|ttf|eot|js|css|map)$/.test(req.path)) {
-              return req.path
-            }
-          },
+          pathFilter: (pathname) => (
+            !/\.(ico|png|jpg|jpeg|gif|svg|woff|woff2|ttf|eot|js|css|map)$/.test(pathname)
+          ),
+          target: packageJson.proxy,
+
         },
       ],
       historyApiFallback: true,
@@ -37,7 +35,7 @@ module.exports = () => {
       new rspack.DefinePlugin({
         'process.env.EXAMPLE': JSON.stringify('devconfig'),
       }),
-      new ReactRefreshPlugin(),
+      new ReactRefreshRspackPlugin(),
       new rspack.HotModuleReplacementPlugin(),
       new CaseSensitivePathsPlugin(),
     ],
